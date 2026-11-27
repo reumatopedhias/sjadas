@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sJADAS à beira do leito</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE clínica, calma, para residentes à beira do leito (mesma família visual do JADAS e do JDMAI)
+   IDEA o boneco articular + o escore de manifestações sistêmicas (mSMS): o residente vê o sJADAS10 classificado
+   COLOUR branco, tinta violeta-escura, violeta como cor dominante, vermelho-rosado para articulação ativa
+   TYPE Atkinson Hyperlegible em dois pesos
+   LAYOUT tela larga (≥ 1000 px): boneco à esquerda, avaliações e resultado à direita;
+          tela estreita: uma coluna na ordem do atendimento. Faixa fixa com os escores no topo em qualquer largura. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15111a);--ink:light-dark(#1f1726,#efe8f4);--mut:light-dark(#5f566a,#b3a9bd);--line:light-dark(#e4dcea,#3a3044);--panel:light-dark(#f7f2fa,#1f1826);--vio:light-dark(#6a2c8e,#c79be3);--vio2:light-dark(#efe3f6,#2f2238);--rose:light-dark(#c23b55,#f07a90);--fig:light-dark(#8a7f94,#8e8399);--id:#2f8a57;--lda:#7aa33a;--mda:#d99a17;--hda:#cf4436}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(28px,4vw,42px);text-wrap:balance}
+h2{font-size:21px;margin-bottom:8px}
+h3{font-size:18px}
+p{margin:.4em 0}
+.top{background:var(--vio);color:#fff;padding:20px max(4vw,16px) 22px}
+.top p{max-width:70ch;opacity:.92}
+.sbar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(4vw,16px);display:flex;gap:8px 20px;align-items:center;flex-wrap:wrap;font-size:15px}
+.sbar b{font-size:22px;font-variant-numeric:tabular-nums}
+.sbar .chip{font-size:13px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 40px}
+@media(min-width:1000px){.grid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:auto auto auto auto auto 1fr;column-gap:28px;align-items:start}.grid>section{grid-column:2}.grid>#juntas{grid-column:1;grid-row:1/7}}
+section{scroll-margin-top:70px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.n{font-size:13px;color:var(--mut)}
+.note{color:var(--mut);font-size:15px}
+.step{font-size:13px;color:var(--mut);display:block;margin-bottom:2px}
+label.f{display:block;font-weight:700;margin:4px 0 6px}
+select,input[type=text]{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid color-mix(in srgb,var(--ink) 30%,transparent);border-radius:8px;padding:10px;min-height:44px;width:100%;max-width:200px}
+select:focus-visible,input:focus-visible,button:focus-visible,.j:focus-visible{outline:3px solid var(--vio);outline-offset:2px}
+.vas{display:flex;align-items:center;gap:12px;max-width:520px}
+.vas input[type=range]{flex:1;accent-color:var(--vio);height:44px}
+.vas output{font-size:22px;font-weight:700;min-width:2.6em;text-align:right;white-space:nowrap}
+.vas .clr{font-size:13px}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);max-width:430px}
+.fev{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;max-width:520px}
+.fev button{min-height:52px;font-size:16px;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.fev button small{font-weight:400;font-size:13px;opacity:.85}
+.fev button[aria-checked=true]{background:var(--vio);color:#fff}
+:root[data-theme=dark] .fev button[aria-checked=true]{color:#1a1020}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .fev button[aria-checked=true]{color:#1a1020}}
+.opt{display:flex;gap:10px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;min-height:44px}
+.opt:has(input:checked){border-color:var(--vio);background:var(--vio2)}
+.opt input{accent-color:var(--vio);width:18px;height:18px;flex:none}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-width:460px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+button{font:inherit;font-weight:700;border-radius:8px;min-height:44px;padding:8px 16px;cursor:pointer;border:1px solid var(--vio);background:var(--bg);color:var(--vio)}
+button.pri{background:var(--vio);color:#fff;border-color:var(--vio)}
+button[aria-pressed=true]{background:var(--vio2)}
+:root[data-theme=dark] button.pri{color:#1a1020}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) button.pri{color:#1a1020}}
+/* boneco */
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;justify-items:center}
+.figs svg{width:100%;height:auto;display:block}
+.body{max-width:380px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:560px}
+.pair figure{margin:0}
+.pair figcaption,.figcap{font-size:14px;color:var(--mut);text-align:center}
+.fig-ink{stroke:var(--fig);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.fig-thin{stroke:var(--fig);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.head{fill:none;stroke:var(--fig);stroke-width:6}
+.side-l{font-size:13px;fill:var(--mut);font-family:inherit}
+.j{cursor:pointer}
+.j .hit{fill:transparent}
+.j .jc{fill:var(--bg);stroke:var(--fig);stroke-width:2.5}
+.j.k27 .jc{stroke:var(--vio);stroke-width:3.5}
+.j.on .jc{fill:var(--rose);stroke:var(--rose)}
+.j:hover .jc{stroke-width:4.5}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin:6px 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:16px;height:16px;border-radius:50%;border:2.5px solid var(--fig);background:var(--bg)}
+.legend i.l27{border:3.5px solid var(--vio)}
+.legend i.lon{background:var(--rose);border-color:var(--rose)}
+.count{font-size:18px;margin:10px 0}
+.count b{font-size:26px;font-variant-numeric:tabular-nums}
+table.jl{width:100%;border-collapse:collapse;font-size:15px}
+table.jl th,table.jl td{padding:4px 6px;border-top:1px solid var(--line);text-align:left}
+table.jl td.c{text-align:center;width:4.5em}
+table.jl input{width:22px;height:22px;accent-color:var(--rose)}
+.tag27{font-size:12px;color:var(--vio);border:1px solid var(--vio);border-radius:99px;padding:0 6px;margin-left:6px;white-space:nowrap}
+details summary{cursor:pointer;font-weight:700;color:var(--vio);min-height:32px}
+/* resultado */
+.res{border:2px solid var(--vio)}
+.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:baseline;margin:10px 0 2px}
+.big{font-size:52px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.mid{font-size:34px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.lab{font-size:15px;color:var(--mut)}
+.chip{display:inline-block;padding:3px 10px;border-radius:99px;color:#fff;font-weight:700;font-size:14px}
+.ruler{position:relative;height:14px;border-radius:7px;display:flex;overflow:hidden;margin:8px 0 2px}
+.ruler i{display:block;height:100%}
+.mark{position:relative;height:16px}
+.mark b{position:absolute;top:0;width:3px;height:16px;background:var(--ink);border-radius:2px;transform:translateX(-1px);transition:left .3s}
+.bands{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:2px 0 6px;font-size:13px;line-height:1.25}
+.bands div{border-top:4px solid;padding:4px 4px 3px;border-radius:2px;color:var(--mut)}
+.bands b{display:block;color:var(--ink);font-size:14px;font-variant-numeric:tabular-nums}
+.bands div.cur{background:var(--vio2);color:var(--ink);font-weight:700}
+.bands div.cur b::after{content:" ◂"}
+.others{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.parts{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}
+.parts td{padding:4px 0;border-top:1px solid var(--line)}
+.parts td:last-child{text-align:right;font-variant-numeric:tabular-nums;padding-left:8px}
+.warn{font-size:14px;color:var(--mut);margin-top:12px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+pre.txt{white-space:pre-wrap;word-break:break-word;font:14px/1.45 ui-monospace,Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0 0;max-height:240px;overflow:auto}
+/* listas Sim/Não (mSMS e Wallace) */
+.wl{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}
+.wl li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 10px;align-items:start;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.wl .ic{font-weight:700;font-size:18px;text-align:center;line-height:1.3}
+.wl .ok{color:var(--id)}.wl .no{color:var(--hda)}.wl .q{color:var(--mut)}
+.wl .pt{font-weight:700;font-size:15px;text-align:center;line-height:1.5;color:var(--mut)}
+.wl .pt.on{color:var(--vio)}
+.yn{display:flex;gap:14px;grid-column:2;font-size:15px}
+.yn label{display:inline-flex;gap:6px;align-items:center;min-height:32px;cursor:pointer}
+.yn input{accent-color:var(--vio);width:18px;height:18px}
+.auto{grid-column:2;font-size:13px;color:var(--mut)}
+.sms{font-size:18px;margin:10px 0}
+.sms b{font-size:26px;font-variant-numeric:tabular-nums}
+.mas{border-left:4px solid var(--mda);background:var(--bg);border-radius:4px;padding:8px 12px;margin-top:12px;font-size:15px}
+.mas p{margin:0}
+.mas ul{margin:4px 0 0;padding-left:20px}
+.src{font-size:14px;color:var(--mut)}
+.src a{color:var(--vio)}
+footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 40px}
+@media(max-width:520px){.pair{grid-template-columns:minmax(0,1fr)}.pair figure{max-width:300px;margin:0 auto;width:100%}}
+@media(prefers-reduced-motion:reduce){.mark b{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>sJADAS à beira do leito</h1>
+  <p>Para a AIJ sistêmica: marque as articulações ativas e as manifestações sistêmicas e veja o sJADAS10 classificado, com as outras versões e os critérios de doença inativa de Wallace.</p>
+</header>
+<div class="sbar" id="sbar" aria-live="polite"></div>
+<main class="grid">
+  <section id="pais" class="card"><span class="step">1 · antes do exame</span><h2>Pais ou paciente</h2><p>“Considerando todas as formas como a artrite afeta seu filho, como ele está neste momento?”</p><label class="f" for="paga">Avaliação global do bem-estar</label><div id="vpaga"></div></section>
+  <section id="juntas"><span class="step">2 · exame</span><h2>Articulações ativas</h2><div id="jbox"></div></section>
+  <section id="sist" class="card"><span class="step">3 · exame e laboratório</span><h2>Manifestações sistêmicas (mSMS)</h2><div id="sbox"></div></section>
+  <section id="lab" class="card"><span class="step">4</span><h2>VHS ou PCR</h2><p class="note">Só para o sJADAS10, 27 e 71. A versão sem VHS/PCR não precisa.</p><div class="two"><label class="opt"><input type="radio" name="infl" value="vhs" checked><span><b>VHS</b></span></label><label class="opt"><input type="radio" name="infl" value="pcr"><span><b>PCR</b></span></label></div><div id="fvhs"><label class="f" for="vhs" style="margin-top:10px">VHS (mm/h)</label><input type="text" inputmode="decimal" id="vhs" autocomplete="off"></div><div id="fpcr" hidden><label class="f" for="pcr" style="margin-top:10px">PCR</label><div class="row"><input type="text" inputmode="decimal" id="pcr" autocomplete="off"><select id="un" aria-label="Unidade da PCR"><option value="mgL">mg/L</option><option value="mgdL">mg/dL</option></select></div></div><p class="note" id="inorm"></p><details><summary>Como é normalizado</summary><p class="note">VHS → (VHS − 20) ÷ 10; PCR em mg/L → (PCR − 10) ÷ 10. Abaixo de 0 conta 0; acima de 10 conta 10. Confira a unidade do laudo: 1 mg/dL = 10 mg/L.</p></details></section>
+  <section id="med" class="card"><span class="step">5 · depois do exame</span><h2>Médico</h2><label class="f" for="phga">Avaliação global da atividade da doença</label><div id="vphga"></div></section>
+  <section id="fim"><div class="card res" id="res"></div><div class="card" id="wal" style="margin-top:16px"></div></section>
+</main>
+<footer>
+<p class="src">Tradução livre para o português, sem validação transcultural. Ferramenta de apoio: não substitui o julgamento clínico. Nenhum dado é guardado ou enviado. Avaliações globais de 0 a 10 em passos de 0,5 (escala de 21 círculos). Pontos de corte (Rosina 2024) definidos apenas para o sJADAS10; a versão sem VHS/PCR, o sJADAS27 e o sJADAS71 aparecem sem classificação. Tabela do escore de manifestações sistêmicas modificado (mSMS) conforme a revisão de Consolaro et al. 2026, adaptada de Saccomanno 2019; o limite de hemoglobina (&lt; 9 g/dL) vem do texto dessa revisão. Febre = temperatura máxima nas últimas 24 h. Contagem de 71 articulações igual à do JADAS. Os critérios de síndrome de ativação macrofágica aparecem só como lembrete de ensino.</p>
+<p class="src">Referências: Tibaldi J et al. Rheumatology (Oxford) 2020;59:3505–14, sJADAS (<a href="https://doi.org/10.1093/rheumatology/keaa240">doi</a>); Rosina S et al. Arthritis Rheumatol 2024;76:1446–54, pontos de corte do sJADAS10 (<a href="https://doi.org/10.1002/art.42865">doi</a>); Saccomanno B et al. J Rheumatol 2019;46:416–21, escore de manifestações sistêmicas (<a href="https://doi.org/10.3899/jrheum.180331">doi</a>); Consolaro A et al. Pediatr Rheumatol Online J 2026;24, revisão das versões do JADAS e tabela do mSMS (<a href="https://doi.org/10.1186/s12969-026-01226-3">doi</a>); Consolaro A et al. Arthritis Rheum 2009;61:658–66, JADAS (<a href="https://doi.org/10.1002/art.24516">doi</a>); Nordal EB et al. Ann Rheum Dis 2012;71:1122–7, JADAS com PCR (<a href="https://doi.org/10.1136/annrheumdis-2011-200237">doi</a>); Filocamo G et al. J Rheumatol 2010;37:1534–41, escala de 21 círculos (<a href="https://doi.org/10.3899/jrheum.091474">doi</a>); Wallace CA et al. Arthritis Care Res 2011;63:929–36, doença clinicamente inativa (<a href="https://doi.org/10.1002/acr.20497">doi</a>); Ravelli A et al. Arthritis Rheumatol 2016;68:566–76, critérios de síndrome de ativação macrofágica (<a href="https://doi.org/10.1002/art.39332">doi</a>).</p>
+</footer>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- articulações (contagem de 71, igual ao JADAS) ---------- */
+/* k27 = faz parte do sJADAS27: coluna cervical, cotovelos, punhos, MCF 1–3, IFP 1–5, quadris, joelhos, tornozelos */
+const J=[];
+const add=(id,nome,reg,k27)=>J.push({id,nome,reg,k27});
+const LADOS=[['d','D'],['e','E']];
+add('cerv','Coluna cervical','Coluna cervical',true);
+for(const [reg,k27] of [['ATM',false],['Esternoclavicular',false],['Acromioclavicular',false],['Ombro',false],['Cotovelo',true],['Punho',true]])
+ for(const [s,S] of LADOS)add(reg.toLowerCase().slice(0,4)+'_'+s,reg+' '+S,reg,k27);
+for(const [s,S] of LADOS){for(let i=1;i<=5;i++)add('mcf'+i+'_'+s,'MCF'+i+' '+S,'MCF '+i,i<=3);}
+for(const [s,S] of LADOS){for(let i=1;i<=5;i++)add('ifp'+i+'_'+s,(i===1?'IF do polegar':'IFP'+i)+' '+S,i===1?'IF do polegar (IFP1)':'IFP '+i,true);}
+for(const [s,S] of LADOS){for(let i=2;i<=5;i++)add('ifd'+i+'_'+s,'IFD'+i+' '+S,'IFD '+i,false);}
+for(const [reg,k27] of [['Quadril',true],['Joelho',true],['Tornozelo (tibiotársica)',true],['Subtalar',false],['Mediotársica',false]])
+ for(const [s,S] of LADOS)add(reg.toLowerCase().slice(0,4)+'_'+s,reg+' '+S,reg,k27);
+for(const [s,S] of LADOS){for(let i=1;i<=5;i++)add('mtf'+i+'_'+s,'MTF'+i+' '+S,'MTF '+i,false);}
+for(const [s,S] of LADOS){for(let i=1;i<=5;i++)add('ifpe'+i+'_'+s,(i===1?'IF do hálux':'IF do '+i+'º pododáctilo')+' '+S,i===1?'IF do hálux':'IF do '+i+'º pododáctilo',false);}
+const JB=Object.fromEntries(J.map(j=>[j.id,j]));
+if(J.length!==71||J.filter(j=>j.k27).length!==27)console.error('Contagem de articulações errada',J.length,J.filter(j=>j.k27).length);
+const REGS=[...new Set(J.map(j=>j.reg))];
+
+/* ---------- desenhos ---------- */
+const jt=(id,x,y,r=9)=>{const j=JB[id];return `<g class="j${j.k27?' k27':''}" data-j="${id}" role="checkbox" aria-checked="false" tabindex="0" aria-label="${esc(j.nome)}"><title>${esc(j.nome)}</title><circle class="hit" cx="${x}" cy="${y}" r="${r+7}"/><circle class="jc" cx="${x}" cy="${y}" r="${r}"/></g>`;};
+/* corpo de frente, paciente olhando para o examinador: o lado direito do paciente fica à esquerda da tela */
+const mir=x=>320-x;
+const bodyPts={atm:[144,64],este:[146,112],acro:[122,106],ombr:[104,122],coto:[84,196],punh:[68,268],quad:[136,300],joel:[128,408],torn:[124,500]};
+const BODY=`<svg class="body" viewBox="0 0 320 540" role="group" aria-label="Boneco: articulações grandes">
+<text class="side-l" x="10" y="20">Direita do paciente</text><text class="side-l" x="310" y="20" text-anchor="end">Esquerda</text>
+<circle class="head" cx="160" cy="54" r="30"/>
+<polyline class="fig-ink" points="160,84 160,100"/>
+<polyline class="fig-ink" points="104,122 120,108 200,108 216,122"/>
+<polyline class="fig-ink" points="120,108 132,300 188,300 200,108"/>
+<polyline class="fig-ink" points="104,122 84,196 68,268 60,300"/>
+<polyline class="fig-ink" points="216,122 236,196 252,268 260,300"/>
+<polyline class="fig-ink" points="136,300 128,408 124,500 150,514"/>
+<polyline class="fig-ink" points="184,300 192,408 196,500 170,514"/>
+${jt('cerv',160,94)}
+${Object.entries(bodyPts).map(([k,[x,y]])=>jt(k+'_d',x,y)+jt(k+'_e',mir(x),y)).join('')}
+</svg>`;
+/* mãos em posição anatômica (palma para o examinador): polegar para fora */
+const handSvg=s=>{const f=s==='d'?(x=>x):(x=>180-x);const P=a=>a.map(([x,y])=>f(x)+','+y).join(' ');
+ const fing=[[66,130,85,52,26],[94,126,78,44,16],[122,130,85,52,26],[150,140,102,76,52]];
+ return `<svg viewBox="0 0 180 240" role="group" aria-label="Mão ${s==='d'?'direita':'esquerda'}">
+ <rect x="${s==='d'?48:20}" y="128" width="112" height="84" rx="20" class="fig-thin"/>
+ <polyline class="fig-thin" points="${P([[58,206],[36,160],[22,120],[16,94]])}"/>
+ ${fing.map(([x,m,p,d,t])=>`<polyline class="fig-thin" points="${P([[x,m],[x,p],[x,d],[x,t]])}"/>`).join('')}
+ ${jt('mcf1_'+s,f(36),160)}${jt('ifp1_'+s,f(22),120)}
+ ${fing.map(([x,m,p,d],i)=>jt('mcf'+(i+2)+'_'+s,f(x),m)+jt('ifp'+(i+2)+'_'+s,f(x),p)+jt('ifd'+(i+2)+'_'+s,f(x),d)).join('')}
+ </svg>`;};
+/* pés vistos de cima, dedos para cima: hálux para dentro (medial) */
+const footSvg=s=>{const f=s==='d'?(x=>x):(x=>180-x);const P=a=>a.map(([x,y])=>f(x)+','+y).join(' ');
+ const toes=[[140,112,70,36],[114,104,70,42],[90,108,76,50],[68,114,84,60],[48,124,98,76]];
+ return `<svg viewBox="0 0 180 260" role="group" aria-label="Pé ${s==='d'?'direito':'esquerdo'}">
+ <path class="fig-thin" d="M${f(40)} 124 C${f(30)} 180 ${f(50)} 236 ${f(94)} 248 C${f(138)} 236 ${f(160)} 180 ${f(156)} 112"/>
+ ${toes.map(([x,m,i,t])=>`<polyline class="fig-thin" points="${P([[x,m],[x,i],[x,t]])}"/>`).join('')}
+ ${toes.map(([x,m,i],k)=>jt('mtf'+(k+1)+'_'+s,f(x),m)+jt('ifpe'+(k+1)+'_'+s,f(x),i)).join('')}
+ ${jt('medi_'+s,f(96),166)}${jt('subt_'+s,f(96),214)}
+ </svg>`;};
+
+/* ---------- escore de manifestações sistêmicas modificado (mSMS, 0–10) ---------- */
+/* Febre = temperatura máxima nas últimas 24 h */
+const FEBRE=[[0,'Sem febre','< 37,5 °C'],[1,'37,5–38 °C','+1'],[2,'> 38–39 °C','+2'],[3,'> 39–40 °C','+3'],[4,'> 40 °C','+4']];
+const SMS=[
+ ['s_exa','Exantema eritematoso evanescente','exantema evanescente',true],
+ ['s_lin','Linfadenopatia generalizada (aumento de mais de 3 cadeias linfonodais)','linfadenopatia generalizada',true],
+ ['s_hep','Hepatomegalia e/ou esplenomegalia','hepato/esplenomegalia',true],
+ ['s_ser','Serosite (pleurite, pericardite ou peritonite)','serosite',true],
+ ['s_ane','Anemia: hemoglobina < 9 g/dL','anemia (Hb < 9 g/dL)',false],
+ ['s_plq','Plaquetas > 600.000/mm³ ou ferritina > 500 ng/mL','plaquetas > 600.000/mm³ ou ferritina > 500 ng/mL',false],
+];
+const FEBN=v=>v===0?'sem febre':'febre '+FEBRE[v][1];
+
+/* ---------- pontos de corte do sJADAS10 (Rosina 2024) ---------- */
+const CUT=[2.9,10,20.6];
+const STATES=[['Doença inativa','var(--id)'],['Atividade mínima','var(--lda)'],['Atividade moderada','var(--mda)'],['Alta atividade','var(--hda)']];
+/* ---------- critérios de doença clinicamente inativa (Wallace 2011) ---------- */
+const WAL=[
+ ['w1','Nenhuma articulação com artrite ativa','exame articular'],
+ ['w2','Sem febre, exantema, serosite, esplenomegalia ou linfadenopatia generalizada atribuíveis à AIJ','manifestações sistêmicas acima'],
+ ['w3','Sem uveíte ativa (critérios SUN)'],
+ ['w4','VHS ou PCR normal para o laboratório (ou, se alterado, não atribuível à AIJ)'],
+ ['w5','Avaliação global do médico no melhor valor possível (0)','avaliação do médico'],
+ ['w6','Rigidez matinal de no máximo 15 minutos'],
+];
+
+/* ---------- estado (só na memória da página) ---------- */
+const S={};
+const reset=()=>{Object.assign(S,{paga:null,phga:null,infl:'vhs',vhs:null,pcr:null,un:'mgL',on:new Set(),none:false,fev:null,w3:null,w4:null,w6:null});SMS.forEach(([id])=>S[id]=null);};
+reset();
+
+/* ---------- componentes ---------- */
+const vas=(id,lo,hi)=>`<div class="vas"><input type="range" id="${id}" min="0" max="10" step="0.5" value="0" aria-label="${esc(lo)} a ${esc(hi)}"><output id="${id}o">–</output><button type="button" class="clr" data-clr="${id}">Limpar</button></div><div class="ends"><span>0 = ${lo}</span><span>10 = ${hi}</span></div>`;
+$('#vpaga').innerHTML=vas('paga','muito bem','muito mal');
+$('#vphga').innerHTML=vas('phga','sem atividade','atividade máxima');
+const jlist=`<table class="jl"><thead><tr><th>Articulação</th><th class="c">Direita</th><th class="c">Esquerda</th></tr></thead><tbody>${REGS.map(r=>{const js=J.filter(j=>j.reg===r);const cell=j=>`<input type="checkbox" data-jl="${j.id}" aria-label="${esc(j.nome)}">`;return `<tr><td>${esc(r)}${js[0].k27?'<span class="tag27">27</span>':''}</td>${js.length===1?`<td class="c" colspan="2">${cell(js[0])}</td>`:`<td class="c">${cell(js.find(j=>j.id.endsWith('_d')))}</td><td class="c">${cell(js.find(j=>j.id.endsWith('_e')))}</td>`}</tr>`;}).join('')}</tbody></table>`;
+$('#jbox').innerHTML=`<p class="note"><b>Articulação ativa</b> = edema (não devido a alargamento ósseo) ou, na ausência de edema, limitação de movimento com dor à mobilização e/ou dolorimento.</p><div class="legend"><span><i></i>Articulação</span><span><i class="l27"></i>Conta no sJADAS27</span><span><i class="lon"></i>Ativa</span></div><div class="figs">${BODY}<div class="pair"><figure>${handSvg('d')}<figcaption>Mão direita</figcaption></figure><figure>${handSvg('e')}<figcaption>Mão esquerda</figcaption></figure></div><div class="pair"><figure>${footSvg('d')}<figcaption>Pé direito</figcaption></figure><figure>${footSvg('e')}<figcaption>Pé esquerdo</figcaption></figure></div><p class="figcap">Mãos com a palma voltada para o examinador. Pés vistos de cima: abaixo dos dedos ficam a mediotársica e a subtalar.</p></div><p class="count" id="jcount"></p><div class="row"><button type="button" id="none" aria-pressed="false">Nenhuma articulação ativa</button><button type="button" id="jclr">Desmarcar todas</button></div><details class="card" style="margin-top:12px"><summary>Marcar pela lista</summary>${jlist}</details>`;
+$('#sbox').innerHTML=`<label class="f" id="fevl">Febre: temperatura máxima nas últimas 24 h</label><div class="fev" role="radiogroup" aria-labelledby="fevl">${FEBRE.map(([v,t,s])=>`<button type="button" role="radio" aria-checked="false" data-fev="${v}">${t}<small>${s}</small></button>`).join('')}</div><p class="note">Considere a febre mascarada por paracetamol, AINE ou corticoide.</p><ul class="wl" id="smsl">${SMS.map(([id,t])=>`<li><span class="pt" id="${id}p">+1</span><span>${t}</span><span class="yn"><label><input type="radio" name="${id}" value="1"> Sim</label><label><input type="radio" name="${id}" value="0"> Não</label></span></li>`).join('')}</ul><p class="sms" id="smsv"></p><div class="row"><button type="button" id="snone">Nenhuma manifestação sistêmica</button><button type="button" id="sclr">Limpar</button></div><div class="mas"><p><b>Lembrete:</b> febre com ferritina muito alta e queda de plaquetas → pense em <b>síndrome de ativação macrofágica</b>.</p><details><summary>Critérios de classificação 2016</summary><p class="note">Paciente febril com AIJ sistêmica (conhecida ou suspeita) e ferritina &gt; 684 ng/mL, mais 2 de:</p><ul class="note"><li>plaquetas ≤ 181.000/mm³</li><li>AST (TGO) &gt; 48 U/L</li><li>triglicerídeos &gt; 156 mg/dL</li><li>fibrinogênio ≤ 360 mg/dL</li></ul></details></div>`;
+
+/* ---------- cálculo ---------- */
+const r2=x=>Math.round(x*100)/100;
+const clamp=x=>Math.min(10,Math.max(0,x));
+const filled=v=>v!==null&&v!==undefined;
+const parse=v=>{const t=String(v).trim().replace(',','.');return t===''||isNaN(+t)||+t<0?null:+t;};
+const calc=()=>{
+ const n=S.on.size,n27=[...S.on].filter(id=>JB[id].k27).length,n10=Math.min(n,10);
+ const jOk=n>0||S.none;
+ let inf=null;
+ if(S.infl==='vhs'&&filled(S.vhs))inf=r2(clamp((S.vhs-20)/10));
+ if(S.infl==='pcr'&&filled(S.pcr))inf=r2(clamp((S.pcr*(S.un==='mgdL'?10:1)-10)/10));
+ /* mSMS só conta com todos os itens respondidos (evita confundir "não avaliado" com zero) */
+ const smsFalta=(filled(S.fev)?0:1)+SMS.filter(([id])=>!filled(S[id])).length;
+ const sms=smsFalta?null:S.fev+SMS.filter(([id])=>S[id]).length;
+ const g=filled(S.phga)&&filled(S.paga)&&jOk&&sms!==null;
+ const sc=g?r2(S.phga+S.paga+n10+sms):null;
+ const s10=g&&inf!==null?r2(S.phga+S.paga+n10+inf+sms):null;
+ const s27=g&&inf!==null?r2(S.phga+S.paga+n27+inf+sms):null;
+ const s71=g&&inf!==null?r2(S.phga+S.paga+n+inf+sms):null;
+ /* Wallace item 2 automático: febre, exantema, linfadenopatia, hepato/esplenomegalia ou serosite presentes → não atende */
+ const clin=SMS.filter(x=>x[3]).map(([id])=>S[id]);
+ const w2=(S.fev>0)||clin.includes(true)?false:(S.fev===0&&clin.every(v=>v===false))?true:null;
+ /* Wallace: true = atende, false = não atende, null = não avaliado */
+ const w={w1:jOk?n===0:null,w2,w3:S.w3,w4:S.w4,w5:filled(S.phga)?S.phga===0:null,w6:S.w6};
+ const wv=Object.values(w),wal=wv.includes(false)?false:wv.every(v=>v===true)?true:null;
+ return {n,n27,n10,jOk,inf,sms,smsFalta,sc,s10,s27,s71,w,wal};
+};
+const state=v=>v<=CUT[0]?0:v<=CUT[1]?1:v<=CUT[2]?2:3;
+const fmt=v=>String(r2(v)).replace('.',',');
+const chip=v=>v===null?'':`<span class="chip" style="background:${STATES[state(v)][1]}">${STATES[state(v)][0]}</span>`;
+/* faixas como no artigo: ≤ 2,9 · > 2,9–10 · > 10–20,6 · > 20,6 */
+const ruler=(max,v)=>{const p=x=>x/max*100,seg=[[0,CUT[0],0],[CUT[0],CUT[1],1],[CUT[1],CUT[2],2],[CUT[2],max,3]],st=v===null?null:state(v),rg=['≤ 2,9','> 2,9–10','> 10–20,6','> 20,6'],nm=['Inativa','Mínima','Moderada','Alta'];
+ return `<div class="ruler">${seg.map(([a,b,i])=>`<i style="width:${p(b-a)}%;background:${STATES[i][1]}"></i>`).join('')}</div><div class="mark">${v===null?'':`<b style="left:${Math.min(100,p(v))}%"></b>`}</div><div class="bands">${rg.map((t,i)=>`<div${i===st?' class="cur"':''} style="border-color:${STATES[i][1]}"><b>${t}</b>${nm[i]}</div>`).join('')}</div>`;};
+const falta=r=>{const f=[];if(!filled(S.paga))f.push('pais');if(!r.jOk)f.push('articulações');if(r.sms===null)f.push('manifestações sistêmicas');if(r.inf===null)f.push('VHS/PCR');if(!filled(S.phga))f.push('médico');return f;};
+const smsTxt=()=>{const p=[FEBN(S.fev)];SMS.forEach(([id,,c])=>{if(S[id])p.push(c);});return p.join('; ');};
+const texto=r=>{
+ const lista=J.filter(j=>S.on.has(j.id)).map(j=>j.nome).join(', ')||'nenhuma';
+ const infl=r.inf===null?'não informado':(S.infl==='vhs'?`VHS ${fmt(S.vhs)} mm/h`:`PCR ${fmt(S.pcr)} ${S.un==='mgdL'?'mg/dL':'mg/L'}`)+` (normalizado ${fmt(r.inf)})`;
+ const v=x=>x===null?'incompleto':fmt(x);
+ return ['sJADAS — AIJ sistêmica',
+  `sJADAS10: ${v(r.s10)}${r.s10===null?'':' ('+STATES[state(r.s10)][0]+'; cortes Rosina 2024)'}`,
+  `sJADAS10 sem VHS/PCR: ${v(r.sc)}; sJADAS27: ${v(r.s27)}; sJADAS71: ${v(r.s71)}`,
+  `Médico ${filled(S.phga)?fmt(S.phga):'–'}/10; pais/paciente ${filled(S.paga)?fmt(S.paga):'–'}/10; ${infl}`,
+  r.jOk?`Articulações ativas: ${r.n} (${r.n27} das 27): ${lista}`:'Articulações ativas: exame não registrado',
+  r.sms===null?'Manifestações sistêmicas (mSMS): avaliação incompleta':`Manifestações sistêmicas (mSMS ${r.sms}/10): ${smsTxt()}`,
+  `Doença clinicamente inativa (Wallace 2011): ${r.wal===true?'sim':r.wal===false?'não':'avaliação incompleta'}`].join('\n');
+};
+const render=()=>{
+ const r=calc();
+ $('#sbar').innerHTML=`<span>sJADAS10 <b>${r.s10===null?'–':fmt(r.s10)}</b> ${chip(r.s10)}</span><span>sem VHS/PCR <b>${r.sc===null?'–':fmt(r.sc)}</b></span><span>mSMS <b>${r.sms===null?'–':r.sms}</b></span>`;
+ const rows=[['Médico (0–10)',filled(S.phga)?fmt(S.phga):'–'],['Pais/paciente (0–10)',filled(S.paga)?fmt(S.paga):'–'],['Articulações ativas (71)',r.jOk?r.n:'–'],['… das 27',r.jOk?r.n27:'–'],['… limitada a 10',r.jOk?r.n10:'–'],['VHS/PCR normalizado (0–10)',r.inf===null?'–':fmt(r.inf)],['Manifestações sistêmicas, mSMS (0–10)',r.sms===null?'–':r.sms]];
+ const f=falta(r),other=(v,nm,max)=>`<div><span class="mid">${v===null?'–':fmt(v)}</span><br><b>${nm}</b> <span class="lab">de 0–${max}</span></div>`;
+ $('#res').innerHTML=`<span class="step">6</span><h2>Resultado</h2><div class="score"><span class="big">${r.s10===null?'–':fmt(r.s10)}</span><span><b>sJADAS10</b> <span class="lab">de 0–50</span><br>${r.s10===null?`<span class="lab">falta: ${f.join(', ')}</span>`:chip(r.s10)}</span></div>${ruler(50,r.s10)}<div class="others">${other(r.sc,'sJADAS10 sem VHS/PCR',40)}${other(r.s27,'sJADAS27',67)}${other(r.s71,'sJADAS71',111)}</div><p class="note">Só o sJADAS10 tem pontos de corte validados; as outras versões aparecem só com o número.</p><table class="parts"><tbody>${rows.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table><p class="warn">Cortes de Rosina et al. 2024 para o sJADAS10. A contagem do sJADAS10 é limitada a 10 articulações.</p><h3 style="margin-top:14px">Texto para o prontuário</h3><pre class="txt" id="txt">${esc(texto(r))}</pre><div class="acts"><button type="button" class="pri" id="copy">Copiar para o prontuário</button><button type="button" id="ex">Exemplo</button><button type="button" id="rst">Limpar tudo</button></div><p class="note" id="msg" role="status"></p>`;
+ const ic=v=>v===true?'<span class="ic ok" aria-label="atende">✓</span>':v===false?'<span class="ic no" aria-label="não atende">✗</span>':'<span class="ic q" aria-label="não avaliado">?</span>';
+ $('#wal').innerHTML=`<h2>Doença clinicamente inativa?</h2><p class="note">Critérios de Wallace (ACR 2011): todos os seis precisam estar presentes.</p><ul class="wl">${WAL.map(([id,t,auto])=>`<li>${ic(r.w[id])}<span>${t}</span>${auto?`<span class="auto">Preenchido automaticamente (${auto})</span>`:`<span class="yn"><label><input type="radio" name="${id}" value="1"${S[id]===true?' checked':''}> Sim</label><label><input type="radio" name="${id}" value="0"${S[id]===false?' checked':''}> Não</label></span>`}</li>`).join('')}</ul><p>${r.wal===true?'<span class="chip" style="background:var(--id)">Doença clinicamente inativa</span>':r.wal===false?'<span class="chip" style="background:var(--hda)">Não preenche</span>':'<span class="lab">Avaliação incompleta</span>'}</p><details><summary>Remissão clínica</summary><p class="note">Em medicação: doença clinicamente inativa por pelo menos 6 meses contínuos. Sem medicação: por pelo menos 12 meses contínuos após suspender toda medicação para artrite e uveíte.</p></details>`;
+ $('#jcount').innerHTML=r.jOk?`Articulações ativas: <b>${r.n}</b> <span class="n">(${r.n27} das 27; ${r.n10} para o sJADAS10)</span>`:'<span class="note">Marque as articulações ativas, ou toque em “Nenhuma articulação ativa”.</span>';
+ $('#smsv').innerHTML=r.sms===null?`<span class="note">mSMS: ${r.smsFalta===7?'marque a febre e responda Sim ou Não em cada item':'falta'+(r.smsFalta>1?'m ':' ')+r.smsFalta+' ite'+(r.smsFalta>1?'ns':'m')}.</span>`:`mSMS: <b>${r.sms}</b> <span class="n">de 10</span>`;
+ SMS.forEach(([id])=>$('#'+id+'p').classList.toggle('on',S[id]===true));
+ $('#inorm').textContent=r.inf===null?'':`Valor normalizado: ${fmt(r.inf)}`;
+ $('#copy').onclick=()=>navigator.clipboard.writeText(texto(r)).then(()=>$('#msg').textContent='Copiado.',()=>$('#msg').textContent='Não foi possível copiar neste navegador.');
+ $('#rst').onclick=()=>{reset();sync();render();$('#msg').textContent='Formulário limpo.';};
+ $('#ex').onclick=()=>{reset();Object.assign(S,{paga:5,phga:6,infl:'vhs',vhs:60,on:new Set(['joel_d','joel_e','punh_d','torn_e','mtf1_d','atm_d']),fev:3,s_exa:true,s_lin:false,s_hep:true,s_ser:false,s_ane:true,s_plq:true});sync();render();$('#msg').textContent='Valores fictícios de exemplo.';};
+};
+/* sincroniza controles com o estado */
+const sync=()=>{
+ for(const id of ['paga','phga']){$('#'+id).value=S[id]??0;$('#'+id+'o').textContent=S[id]===null?'–':fmt(S[id]);}
+ document.querySelectorAll('[data-fev]').forEach(b=>b.setAttribute('aria-checked',S.fev!==null&&+b.dataset.fev===S.fev));
+ SMS.forEach(([id])=>document.querySelectorAll(`input[name=${id}]`).forEach(e=>e.checked=S[id]!==null&&(e.value==='1')===S[id]));
+ document.querySelectorAll('input[name=infl]').forEach(e=>e.checked=e.value===S.infl);
+ $('#fvhs').hidden=S.infl!=='vhs';$('#fpcr').hidden=S.infl!=='pcr';
+ $('#vhs').value=S.vhs===null?'':String(S.vhs).replace('.',',');$('#pcr').value=S.pcr===null?'':String(S.pcr).replace('.',',');$('#un').value=S.un;
+ document.querySelectorAll('.j').forEach(g=>{const on=S.on.has(g.dataset.j);g.classList.toggle('on',on);g.setAttribute('aria-checked',on);});
+ document.querySelectorAll('[data-jl]').forEach(e=>e.checked=S.on.has(e.dataset.jl));
+ $('#none').setAttribute('aria-pressed',S.none);
+};
+const toggle=id=>{S.on.has(id)?S.on.delete(id):S.on.add(id);if(S.on.size)S.none=false;sync();render();};
+document.addEventListener('input',e=>{const t=e.target,id=t.id,nm=t.name;
+ if(['paga','phga'].includes(id)){S[id]=+t.value;$('#'+id+'o').textContent=fmt(S[id]);}
+ else if(nm==='infl'){S.infl=t.value;sync();}
+ else if(id==='vhs'||id==='pcr')S[id]=parse(t.value);
+ else if(id==='un')S.un=t.value;
+ else if(/^(w\d|s_\w+)$/.test(nm))S[nm]=t.value==='1';
+ else if(t.dataset.jl){toggle(t.dataset.jl);return;}
+ render();});
+document.addEventListener('click',e=>{
+ const c=e.target.closest('[data-clr]');if(c){S[c.dataset.clr]=null;sync();render();return;}
+ const k=e.target.closest('[data-fev]');if(k){S.fev=+k.dataset.fev;sync();render();return;}
+ const g=e.target.closest('.j');if(g)toggle(g.dataset.j);});
+document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('.j');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggle(g.dataset.j);}});
+$('#none').onclick=()=>{S.none=!S.none;if(S.none)S.on.clear();sync();render();};
+$('#jclr').onclick=()=>{S.on.clear();S.none=false;sync();render();};
+$('#snone').onclick=()=>{S.fev=0;SMS.forEach(([id])=>S[id]=false);sync();render();};
+$('#sclr').onclick=()=>{S.fev=null;SMS.forEach(([id])=>S[id]=null);sync();render();};
+sync();render();
+}
+</script>
+</body>
+</html>
